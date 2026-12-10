@@ -17,7 +17,7 @@ the ffmpeg Playwright installs.
 ## Shoot
 
 ```bash
-SHOOT=~/.claude/skills/ship-workflow/shoot.mjs
+SHOOT=~/.claude/skills/issue-to-release/shoot.mjs
 
 # before: the default branch's build (or the deployed site)
 node $SHOOT --base http://localhost:<port-a> --path /settings --prefix before --out shots --mask-emails

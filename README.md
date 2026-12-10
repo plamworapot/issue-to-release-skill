@@ -1,4 +1,4 @@
-# ship-workflow
+# issue-to-release
 
 An agent skill that ships a change through GitHub end to end:
 
@@ -26,22 +26,22 @@ release → clean up → record lessons**
 For yourself, in every project:
 
 ```bash
-git clone https://github.com/plamworapot/ship-workflow-skill.git ~/ship-workflow-skill
+git clone https://github.com/plamworapot/issue-to-release-skill.git ~/issue-to-release-skill
 mkdir -p ~/.claude/skills
-ln -s ~/ship-workflow-skill/skills/ship-workflow ~/.claude/skills/ship-workflow
+ln -s ~/issue-to-release-skill/skills/issue-to-release ~/.claude/skills/issue-to-release
 ```
 
 For one project, shared with the team (committed):
 
 ```bash
 mkdir -p .claude/skills
-cp -r ~/ship-workflow-skill/skills/ship-workflow .claude/skills/
-git add .claude/skills/ship-workflow
+cp -r ~/issue-to-release-skill/skills/issue-to-release .claude/skills/
+git add .claude/skills/issue-to-release
 ```
 
 Start a new session; the skill loads when you ship, fix or build something,
 or ask to open an issue / PR, merge or release. You can also ask for it by
-name ("use ship-workflow").
+name ("use issue-to-release").
 
 ### Codex and other agents
 
@@ -49,17 +49,17 @@ Agents that read `.agents/skills/` (or any skills folder):
 
 ```bash
 mkdir -p .agents/skills
-cp -r ~/ship-workflow-skill/skills/ship-workflow .agents/skills/
+cp -r ~/issue-to-release-skill/skills/issue-to-release .agents/skills/
 ```
 
 No skills support? Point your `AGENTS.md` at it:
-`When shipping a change, follow .agents/skills/ship-workflow/SKILL.md.`
+`When shipping a change, follow .agents/skills/issue-to-release/SKILL.md.`
 
 ### Update / remove
 
 ```bash
-git -C ~/ship-workflow-skill pull        # symlink installs update in place
-rm ~/.claude/skills/ship-workflow        # remove (the symlink only)
+git -C ~/issue-to-release-skill pull        # symlink installs update in place
+rm ~/.claude/skills/issue-to-release        # remove (the symlink only)
 ```
 
 ## Requirements
@@ -75,10 +75,10 @@ rm ~/.claude/skills/ship-workflow        # remove (the symlink only)
 
 | File | |
 |---|---|
-| [`SKILL.md`](skills/ship-workflow/SKILL.md) | the steps |
-| [`REFERENCE.md`](skills/ship-workflow/REFERENCE.md) | issues, commit messages, versioning + CI, branches, batches |
-| [`SCREENSHOTS.md`](skills/ship-workflow/SCREENSHOTS.md) + [`shoot.mjs`](skills/ship-workflow/shoot.mjs) | screenshots, video, masking |
-| [`DECIDE.md`](skills/ship-workflow/DECIDE.md) + [`picker.html`](skills/ship-workflow/picker.html) | pick a UI option on a web page |
+| [`SKILL.md`](skills/issue-to-release/SKILL.md) | the steps |
+| [`REFERENCE.md`](skills/issue-to-release/REFERENCE.md) | issues, commit messages, versioning + CI, branches, batches |
+| [`SCREENSHOTS.md`](skills/issue-to-release/SCREENSHOTS.md) + [`shoot.mjs`](skills/issue-to-release/shoot.mjs) | screenshots, video, masking |
+| [`DECIDE.md`](skills/issue-to-release/DECIDE.md) + [`picker.html`](skills/issue-to-release/picker.html) | pick a UI option on a web page |
 
 Working on this repo: [AGENTS.md](AGENTS.md).
 

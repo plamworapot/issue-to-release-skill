@@ -1,4 +1,4 @@
-# Ship workflow reference
+# issue-to-release reference
 
 Reached from [SKILL.md](SKILL.md) for issue writing, batches and branch rules.
 

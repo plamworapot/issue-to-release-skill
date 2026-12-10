@@ -1,11 +1,11 @@
 ---
-name: ship-workflow
-description: Ship a change through GitHub end to end — issue, assign, worktree, test-first build, local live test with screenshots, PR, CI, squash-merge, batched release, clean up, record lessons. Use when fixing, building or shipping anything that merges to the default branch, or when asked to open an issue/PR, merge or cut a release. A repo's own ship doc wins where it differs.
+name: issue-to-release
+description: Take a change from GitHub issue to release — issue, assign, UI decision picked on a web page, worktree, test-first build, live test with masked screenshots, PR, CI, squash-merge, batched release, clean up, record lessons. Use when fixing, building or shipping anything that merges to the default branch, or when asked to open an issue/PR, merge or cut a release. A repo's own ship doc wins where it differs.
 ---
 
 # Ship a change
 
-**issue → assign → worktree → test-first build → commit → live test →
+**issue → assign → UI decision (when needed) → worktree → test-first build → commit → live test →
 PR → merge → release → clean up → record**. Each step ends on its **Done**
 line; reach it before starting the next. Issue, commit-message, versioning/CI, branch and batch details:
 [REFERENCE.md](REFERENCE.md). Screenshots, video and masking:

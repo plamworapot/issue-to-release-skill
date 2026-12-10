@@ -1,6 +1,6 @@
 # Working on this repo
 
-This repo is one agent skill, `ship-workflow`, in `skills/ship-workflow/`.
+This repo is one agent skill, `issue-to-release`, in `skills/issue-to-release/`.
 It teaches an agent to ship a change through GitHub: issue → assign →
 UI decision (when needed) → worktree → test-first build → commit → live test
 with screenshots → PR → CI → merge → release → clean up → record lessons.
@@ -9,12 +9,12 @@ with screenshots → PR → CI → merge → release → clean up → record les
 
 | File | What it holds |
 |---|---|
-| `skills/ship-workflow/SKILL.md` | the steps, each ending on a **Done** line — the only file always loaded |
-| `skills/ship-workflow/REFERENCE.md` | issue and commit formats, versioning + CI (release-please), branches, batches, closing words |
-| `skills/ship-workflow/SCREENSHOTS.md` | screenshots, video, masking, posting with `gh --attach` |
-| `skills/ship-workflow/shoot.mjs` | the screenshot/video helper (Playwright) |
-| `skills/ship-workflow/DECIDE.md` | UI decisions: mock options, let the user pick on a page |
-| `skills/ship-workflow/picker.html` | the picker page template (an Artifact) |
+| `skills/issue-to-release/SKILL.md` | the steps, each ending on a **Done** line — the only file always loaded |
+| `skills/issue-to-release/REFERENCE.md` | issue and commit formats, versioning + CI (release-please), branches, batches, closing words |
+| `skills/issue-to-release/SCREENSHOTS.md` | screenshots, video, masking, posting with `gh --attach` |
+| `skills/issue-to-release/shoot.mjs` | the screenshot/video helper (Playwright) |
+| `skills/issue-to-release/DECIDE.md` | UI decisions: mock options, let the user pick on a page |
+| `skills/issue-to-release/picker.html` | the picker page template (an Artifact) |
 
 ## Rules for edits
 
@@ -39,5 +39,5 @@ with screenshots → PR → CI → merge → release → clean up → record les
   in code has failed before (black text on transparent stayed readable).
 - `picker.html`: the JSON in `<script id="decision">` must parse and the
   inline script must compile:
-  `node -e "const s=require('fs').readFileSync('skills/ship-workflow/picker.html','utf8');JSON.parse(s.match(/id=\"decision\">\n([\s\S]*?)\n<\/script>/)[1]);new Function(s.split('<script>\n')[1].split('</script>')[0])"`.
+  `node -e "const s=require('fs').readFileSync('skills/issue-to-release/picker.html','utf8');JSON.parse(s.match(/id=\"decision\">\n([\s\S]*?)\n<\/script>/)[1]);new Function(s.split('<script>\n')[1].split('</script>')[0])"`.
   A real check is publishing it and picking once (DECIDE.md).
