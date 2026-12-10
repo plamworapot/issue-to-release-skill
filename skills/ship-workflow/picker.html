@@ -1,0 +1,185 @@
+<title>UI Decision Picker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one column header, then option cards in an auto-fit grid; each card = live mock + pick bar. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #17202b; --muted: #5b6573;
+  --line: #dde2e8; --accent: #2f5bd3; --accent-fg: #ffffff; --chosen: #12805c;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151b; --surface: #1a2029; --fg: #e8ecf1; --muted: #9aa5b3;
+  --line: #2c3440; --accent: #7d9cf5; --accent-fg: #0d1117; --chosen: #43c493; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11151b; --surface: #1a2029; --fg: #e8ecf1; --muted: #9aa5b3;
+  --line: #2c3440; --accent: #7d9cf5; --accent-fg: #0d1117; --chosen: #43c493; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px; }
+main { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+header { display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 600 clamp(22px, 3vw, 30px)/1.2 var(--display); margin: 0; text-wrap: balance; }
+.context { color: var(--muted); margin: 0; }
+.status { font-size: 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.status[data-tone="ok"] { border-color: var(--chosen); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.card[data-chosen] { border-color: var(--chosen); box-shadow: 0 0 0 2px var(--chosen); }
+.card-head { display: flex; align-items: baseline; gap: 10px; padding: 14px 16px 6px; }
+.tag { font: 600 12px/1 var(--mono); color: var(--accent); }
+.card-head h2 { font: 600 17px/1.3 var(--display); margin: 0; }
+.summary { margin: 0; padding: 0 16px 12px; color: var(--muted); font-size: 14px; }
+.mock { border-block: 1px solid var(--line); min-height: 220px; overflow: auto; background: #ffffff; color: #17202b; color-scheme: light; }
+.pickbar { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; }
+.pickbar label { font-size: 13px; color: var(--muted); }
+textarea { font: inherit; font-size: 14px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; resize: vertical; min-height: 38px; }
+button { font: 600 15px/1 var(--font); padding: 11px 14px; border-radius: 7px; border: 0; background: var(--accent); color: var(--accent-fg); cursor: pointer; }
+button:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button[disabled] { opacity: .55; cursor: default; }
+.card[data-chosen] button { background: var(--chosen); }
+.empty { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .card { transition: box-shadow .15s, border-color .15s; } }
+</style>
+
+<!-- Claude fills this JSON per decision. theme = the PROJECT's design system (font link + token CSS on :host, shared component classes),
+     applied to every option; each option's html/css is a MOCK built from those tokens, rendered in its own shadow root. -->
+<script type="application/json" id="decision">
+{
+ "id": "search-empty-state",
+ "question": "Which empty state should the search page show when nothing matches?",
+ "context": "SAMPLE: replace with your project's tokens (theme) and mocks. The user searched “wireless noise cancelling headphones blue” and got 0 results. Pick one; add a note if you want a change.",
+ "theme": {
+  "fontHref": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap",
+  "css": ":host{--primary:#3b5bdb;--primary-hover:#2f4ac0;--fg:#1f2933;--fg2:#52606d;--fg3:#9aa5b1;--line:#e4e7eb;--surface:#ffffff;--section:#f5f7fa;--info-bg:#e6ecff;--info:#3b5bdb;--shadow-sm:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.06);font-family:'Inter',system-ui,sans-serif;color:var(--fg);background:var(--surface)}.btn{background:var(--primary);color:#fff;border-radius:8px;padding:10px 18px;font-weight:500;font-size:15px;line-height:20px;display:inline-block}.btn2{border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 14px;font-size:14px;display:inline-block}"
+ },
+ "options": [
+  {
+   "id": "a",
+   "label": "Broader searches",
+   "summary": "Short message, then three broader searches as chips.",
+   "css": ".w{padding:32px 24px;display:flex;flex-direction:column;gap:14px}.t{font-weight:600;font-size:19px;line-height:26px}.m{color:var(--fg2);font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:8px}",
+   "html": "\u003cdiv class='w'>\u003cdiv class='t'>No results for “wireless noise cancelling headphones blue”\u003c/div>\u003cdiv class='m'>Try a broader search:\u003c/div>\u003cdiv class='chips'>\u003cspan class='btn2'>noise cancelling headphones\u003c/span>\u003cspan class='btn2'>wireless headphones\u003c/span>\u003cspan class='btn2'>headphones blue\u003c/span>\u003c/div>\u003c/div>"
+  },
+  {
+   "id": "b",
+   "label": "Tips + popular items",
+   "summary": "Search tips, then popular items so the page isn't empty.",
+   "css": ".w{padding:22px;display:flex;flex-direction:column;gap:12px;background:var(--section)}.t{font-weight:600;font-size:16px}.tips{margin:0;padding-left:18px;color:var(--fg2);font-size:14px}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.it{background:var(--surface);border-radius:8px;box-shadow:var(--shadow-sm);padding:8px;font-size:12px;line-height:16px}.ph{height:56px;background:var(--line);border-radius:6px;margin-bottom:6px}.p{color:var(--primary);font-weight:600;font-size:14px}",
+   "html": "\u003cdiv class='w'>\u003cdiv class='t'>Nothing matched your search\u003c/div>\u003cul class='tips'>\u003cli>Use fewer words\u003c/li>\u003cli>Check the spelling\u003c/li>\u003cli>Try a brand name\u003c/li>\u003c/ul>\u003cdiv class='t'>Popular now\u003c/div>\u003cdiv class='row'>\u003cdiv class='it'>\u003cdiv class='ph'>\u003c/div>Studio Over-Ear\u003cdiv class='p'>$129\u003c/div>\u003c/div>\u003cdiv class='it'>\u003cdiv class='ph'>\u003c/div>Travel Buds\u003cdiv class='p'>$79\u003c/div>\u003c/div>\u003cdiv class='it'>\u003cdiv class='ph'>\u003c/div>Sport Wireless\u003cdiv class='p'>$59\u003c/div>\u003c/div>\u003c/div>\u003c/div>"
+  },
+  {
+   "id": "c",
+   "label": "Notify me",
+   "summary": "Offer to tell the user when a match is listed.",
+   "css": ".w{padding:32px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}.i{width:48px;height:48px;border-radius:50%;background:var(--info-bg);color:var(--info);display:grid;place-items:center;font-weight:600;font-size:22px}.t{font-weight:600;font-size:18px}.m{color:var(--fg2);font-size:14px;max-width:30ch}",
+   "html": "\u003cdiv class='w'>\u003cdiv class='i'>🔔\u003c/div>\u003cdiv class='t'>Nothing listed yet\u003c/div>\u003cdiv class='m'>We'll let you know when “noise cancelling headphones blue” is in stock.\u003c/div>\u003cspan class='btn'>Notify me\u003c/span>\u003c/div>"
+  }
+ ]
+}
+</script>
+
+<main>
+  <header>
+    <span class="eyebrow">UI decision</span>
+    <h1 id="q"></h1>
+    <p class="context" id="ctx"></p>
+  </header>
+  <div class="status" id="status" role="status">Pick one option. Your choice is saved here and sent to Claude.</div>
+  <section class="grid" id="grid" aria-label="Options"></section>
+</main>
+
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("decision").textContent);
+  if (D.theme && /^https:\/\/fonts\.googleapis\.com\//.test(D.theme.fontHref || "")) {
+    var fl = document.createElement("link"); fl.rel = "stylesheet"; fl.href = D.theme.fontHref; document.head.append(fl);
+  }
+  document.getElementById("q").textContent = D.question;
+  document.getElementById("ctx").textContent = D.context || "";
+  var statusEl = document.getElementById("status");
+  var grid = document.getElementById("grid");
+  var room = null, db = null, me = null, sendState = "no_session", comments = null, commentState = "off";
+
+  function say(msg, tone) { statusEl.textContent = msg; if (tone) statusEl.dataset.tone = tone; else delete statusEl.dataset.tone; }
+  function clean(s) { return String(s || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F­​-‏‪-‮⁠-⁤﻿-]/g, "").slice(0, 900); }
+  function markChosen(id) {
+    grid.querySelectorAll(".card").forEach(function (c) {
+      if (c.dataset.opt === id) c.dataset.chosen = ""; else delete c.dataset.chosen;
+      var b = c.querySelector("button"); b.textContent = c.dataset.opt === id ? "Picked ✓ (pick again to resend)" : "Pick this";
+    });
+  }
+
+  D.options.forEach(function (o) {
+    var card = document.createElement("article");
+    card.className = "card"; card.dataset.opt = o.id;
+    var head = document.createElement("div"); head.className = "card-head";
+    var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = o.id.toUpperCase();
+    var h = document.createElement("h2"); h.textContent = o.label;
+    head.append(tag, h);
+    var sum = document.createElement("p"); sum.className = "summary"; sum.textContent = o.summary || "";
+    var mock = document.createElement("div"); mock.className = "mock";
+    var root = mock.attachShadow({ mode: "open" });
+    root.innerHTML = "<style>:host{display:block}" + ((D.theme && D.theme.css) || "") + (o.css || "") + "</style>" + (o.html || "");
+    var bar = document.createElement("div"); bar.className = "pickbar";
+    var lab = document.createElement("label"); lab.htmlFor = "note-" + o.id; lab.textContent = "Note (optional): a change you want";
+    var note = document.createElement("textarea"); note.id = "note-" + o.id; note.rows = 1;
+    var btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Pick this";
+    btn.addEventListener("click", function () { pick(o, note.value, card); });
+    bar.append(lab, note, btn);
+    card.append(head, sum, mock, bar);
+    grid.append(card);
+  });
+
+  function pick(o, noteText, card) {
+    var data = { label: "Picked " + o.id.toUpperCase() + ": " + o.label, decision: D.id, choice: o.id, choiceLabel: o.label };
+    var n = clean(noteText).trim(); if (n) data.note = n;
+    var text = "UI decision \u201c" + D.id + "\u201d: picked " + o.id.toUpperCase() + " \u2014 " + o.label + (n ? ". Note: " + n : "") + ".";
+    markChosen(o.id);
+    var fallback = "Saved here. Tell Claude \u201cpicked\u201d and it reads your choice from this page.";
+    // 1) save (async, started first so a page change can't lose it)
+    if (db) {
+      db.doc("decisions/" + D.id).set({ choice: o.id, choiceLabel: o.label, note: n, by: me, at: new Date().toISOString() })
+        .catch(function (e) { say("Couldn't save (" + (e && e.code || "error") + "). Tell Claude: " + o.id.toUpperCase() + (n ? " \u2014 " + n : "")); });
+    }
+    // 2a) a comment sent to Claude: reaches the publishing session, a terminal included
+    if (comments && commentState === "available") {
+      comments.anchorFor(card).then(function (anchor) {
+        return comments.sendToClaude({ anchor: anchor, text: text });
+      }).then(function () {
+        say("Sent to Claude: " + o.label + ". Claude replies in the comment thread.", "ok");
+      }).catch(function (e) { say("Saved, not sent (" + (e && e.code || "error") + "). " + fallback); });
+      return;
+    }
+    // 2b) the chat open beside this page, synchronously inside the click
+    if (room && /^available/.test(sendState)) {
+      var deliver = sendState === "available_if_opened" ? "stage" : "send";
+      room.sendToClaudeSession(data, { deliver: deliver, attachPresence: false }).then(function () {
+        say(deliver === "send" ? "Sent to Claude: " + o.label + ". Confirm in the dialog if one appears." : "Added to your Claude chat: press send there.", "ok");
+      }).catch(function (e) { say("Saved, not sent (" + (e && e.code || "error") + "). " + fallback); });
+      return;
+    }
+    say(db ? fallback : "This view can't save or send. Tell Claude: " + o.id.toUpperCase() + (n ? " \u2014 " + n : ""), db ? "ok" : null);
+  }
+
+  if (window.claude && claude.use) {
+    claude.use("user").then(function (u) { if (u && u.id) return u.id().then(function (id) { me = id; }); }).catch(function () {});
+    claude.use("db").then(function (d) {
+      db = d; if (!db) return;
+      db.doc("decisions/" + D.id).get().then(function (s) {
+        if (s.exists) { var v = s.data(); markChosen(v.choice); say("Current pick: " + (v.choiceLabel || v.choice) + ". You can change it.", "ok"); }
+      }).catch(function () {});
+    });
+    claude.use("comments").then(function (c) {
+      comments = c; if (!comments) return;
+      return comments.canSendToClaude().then(function (s) { commentState = s; }).catch(function () { commentState = "off"; });
+    }).catch(function () {});
+    claude.use("room").then(function (r) {
+      room = r; if (!room) return;
+      return room.canSendToClaudeSession().then(function (s) { sendState = s; }).catch(function () { sendState = "unsupported"; });
+    });
+  }
+})();
+</script>
